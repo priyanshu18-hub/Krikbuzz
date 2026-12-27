@@ -156,6 +156,19 @@
     const c2 = TEAM_COLORS[(match.teamB?.code || '').toUpperCase()] || '#FFC400';
     document.documentElement.style.setProperty('--team-primary', c1);
     document.documentElement.style.setProperty('--team-secondary', c2);
+    let styleEl = document.getElementById('kb-team-theme');
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'kb-team-theme';
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = `
+      .text-primary-container { color: ${c1} !important; }
+      .bg-primary-container { background-color: ${c1} !important; color: #080D18 !important; }
+      .border-primary-container { border-color: ${c1} !important; }
+      .text-secondary-container { color: ${c2} !important; }
+      .bg-secondary-container { background-color: ${c2} !important; color: #080D18 !important; }
+    `;
   }
 
   let currentCycle = null;
@@ -428,6 +441,21 @@
     }
 
     restorePrediction();
+
+    // Live countdown timer for #lock-timer on predictions page
+    const timerEl = document.getElementById('lock-timer');
+    if (timerEl) {
+      let secs = 18;
+      setInterval(() => {
+        if (latestScoreboard && typeof latestScoreboard.ballsInCurrentOver === 'number') {
+          const rem = Math.max(0, (6 - latestScoreboard.ballsInCurrentOver) * 3);
+          secs = rem;
+        } else if (secs > 0) {
+          secs -= 1;
+        }
+        timerEl.textContent = `00:${secs < 10 ? '0' + secs : secs}`;
+      }, 1000);
+    }
   }
 
   // --- Leaderboard Page Wireup ---
