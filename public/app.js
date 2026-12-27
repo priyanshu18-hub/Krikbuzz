@@ -229,12 +229,30 @@
       const t = s.textContent.trim();
       if (t.startsWith('overs ')) s.textContent = `overs ${sb.overs}`;
       if (t.startsWith('OV ')) s.textContent = `OV ${sb.activeOverNumber}`;
-      if (/^OPEN FOR OVER \d+$/i.test(t)) s.textContent = `OPEN FOR OVER ${sb.activeOverNumber + 1}`;
+      if (/^(OPEN FOR OVER|LOCKED\s*[–-]\s*Over)\s+\d+/i.test(t)) {
+        const isInProgress = (sb.ballsInCurrentOver || 0) > 0;
+        s.textContent = isInProgress
+          ? `LOCKED – Over ${sb.activeOverNumber} in progress`
+          : `OPEN FOR OVER ${sb.activeOverNumber}`;
+      }
     });
     if (location.pathname.includes('predictions')) {
       const h1Pred = document.querySelector('main h1');
       if (h1Pred && /Runs in Over \d+\?/i.test(h1Pred.textContent)) {
-        h1Pred.textContent = `Runs in Over ${sb.activeOverNumber + 1}?`;
+        h1Pred.textContent = `Runs in Over ${sb.activeOverNumber}?`;
+      }
+      const isInProgress = (sb.ballsInCurrentOver || 0) > 0;
+      const timerEl = document.getElementById('lock-timer');
+      const lockBtn = document.getElementById('lock-btn');
+      if (timerEl && isInProgress) {
+        timerEl.textContent = 'Locked';
+      }
+      if (lockBtn && isInProgress) {
+        lockBtn.disabled = true;
+        lockBtn.classList.add('bg-surface-container-highest', 'text-on-surface-muted', 'cursor-not-allowed');
+      }
+      if (typeof window._kbRefreshPredictions === 'function') {
+        window._kbRefreshPredictions(sb.activeOverNumber);
       }
     }
 
@@ -516,6 +534,22 @@
         else await doSubmit();
       });
     }
+
+    let lastRefreshedOver = null;
+    window._kbRefreshPredictions = (overNum) => {
+      if (overNum !== lastRefreshedOver) {
+        lastRefreshedOver = overNum;
+        lockedOver = null;
+        if (submitBtn && (!latestScoreboard || (latestScoreboard.ballsInCurrentOver || 0) === 0)) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('bg-surface-container-highest', 'text-on-surface-muted', 'cursor-not-allowed');
+          submitBtn.classList.add('bg-primary-container', 'text-on-primary-container');
+          const span = submitBtn.querySelector('span');
+          if (span) span.textContent = 'Lock Pick';
+        }
+        restorePrediction();
+      }
+    };
 
     restorePrediction();
 
