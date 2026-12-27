@@ -215,8 +215,8 @@
 
     // Update header score badge across all pages
     document.querySelectorAll('header span').forEach((s) => {
-      if (/IND\s+\d+\/\d+\s+\([\d.]+\)/.test(s.textContent)) {
-        s.textContent = `IND ${sb.runs}/${sb.wickets} (${sb.overs})`;
+      if (/IND\s+\d+\/\d+\s+\([\d.]+(\s+ov)?\)/.test(s.textContent)) {
+        s.textContent = `IND ${sb.runs}/${sb.wickets} (${sb.overs} ov)`;
       }
     });
 
@@ -380,7 +380,7 @@
         /lock pick|lock prediction|submit|confirm/i.test(b.textContent)
       );
     const summaryEl = document.getElementById('selected-summary');
-    const ptsMap = { '0-5': '+35 pts', '6-10': '+40 pts', '11+': '+65 pts' };
+    const ptsMap = { '0-5': '+10 pts', '6-10': '+10 pts', '11+': '+10 pts' };
     let selectedBucket = '6-10';
     let isSubmitting = false;
     let lockedOver = null;
@@ -436,24 +436,41 @@
         // Render user's predictions in Recent Overs section
         const recentHeading = Array.from(document.querySelectorAll('h2')).find((h) => /recent overs/i.test(h.textContent));
         const recentList = recentHeading ? recentHeading.parentElement?.nextElementSibling : null;
-        if (recentList && Array.isArray(preds) && preds.length > 0) {
-          recentList.innerHTML = preds
-            .slice()
-            .sort((a, b) => b.over - a.over)
-            .slice(0, 6)
-            .map((p) => {
-              const statusBadge = p.scored
-                ? `<span class="font-mono text-mono-sm ${p.points > 0 ? 'text-primary-container' : 'text-on-surface-muted'}">${p.points > 0 ? '+' + p.points + ' pts' : '0 pts'}</span>`
-                : `<span class="font-mono text-mono-sm text-secondary-container">Pending</span>`;
-              return `<div class="rounded-md bg-surface-container border border-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between">
-                <div class="flex items-center gap-gutter-sm">
-                  <span class="font-mono text-mono-sm text-on-surface-muted">OV ${p.over}</span>
-                  <span class="font-title text-title-md text-on-surface">${p.bucket} runs</span>
-                </div>
-                ${statusBadge}
-              </div>`;
-            })
-            .join('');
+        if (recentList && Array.isArray(preds)) {
+          if (preds.length === 0) {
+            recentList.innerHTML = '<p class="text-xs text-on-surface-muted py-2">No recent overs predicted yet. Lock your first pick above!</p>';
+          } else {
+            const scored = preds.filter((p) => p.scored);
+            const hits = scored.filter((p) => p.points > 0).length;
+            const accBadge = recentHeading.parentElement?.querySelector('span');
+            if (accBadge && scored.length > 0) {
+              accBadge.textContent = `${hits}/${scored.length} Correct`;
+            }
+            recentList.innerHTML = preds
+              .slice()
+              .sort((a, b) => b.over - a.over)
+              .slice(0, 6)
+              .map((p) => {
+                const isExact = p.points >= 10;
+                const isAdj = p.points > 0 && p.points < 10;
+                const ptsColor = isExact
+                  ? 'text-[#00E676]'
+                  : isAdj
+                  ? 'text-[#FFC400]'
+                  : 'text-on-surface-muted';
+                const statusBadge = p.scored
+                  ? `<span class="font-mono text-mono-sm ${ptsColor}">+${p.points} pts</span>`
+                  : `<span class="font-mono text-mono-sm text-secondary-container">Locked</span>`;
+                const actualText = p.scored && p.actualRuns !== undefined ? ` → Actual ${p.actualRuns}` : '';
+                return `<div class="rounded-md bg-surface-container border border-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="font-mono text-mono-sm text-on-surface-muted">Over ${p.over} • Picked ${p.bucket}${actualText}</span>
+                  </div>
+                  ${statusBadge}
+                </div>`;
+              })
+              .join('');
+          }
         }
       } catch {
         // Ignore if unauthenticated or no predictions yet
