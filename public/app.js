@@ -442,14 +442,16 @@
 
     restorePrediction();
 
-    // Live countdown timer for #lock-timer on predictions page
+    // Live countdown timer for #lock-timer on predictions page (ticks down 1s per second, resets on new over)
     const timerEl = document.getElementById('lock-timer');
     if (timerEl) {
       let secs = 18;
+      let lastOver = latestScoreboard ? latestScoreboard.activeOverNumber : null;
       setInterval(() => {
-        if (latestScoreboard && typeof latestScoreboard.ballsInCurrentOver === 'number') {
-          const rem = Math.max(0, (6 - latestScoreboard.ballsInCurrentOver) * 3);
-          secs = rem;
+        const curOver = latestScoreboard ? latestScoreboard.activeOverNumber : null;
+        if (curOver !== null && curOver !== lastOver) {
+          lastOver = curOver;
+          secs = 18;
         } else if (secs > 0) {
           secs -= 1;
         }
