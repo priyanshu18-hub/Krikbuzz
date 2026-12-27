@@ -177,6 +177,8 @@
       #panel-innings-1 tbody tr td:not(:first-child) { color: #F0F6FC !important; }
       #panel-innings-2 tbody tr td:first-child { color: #38BDF8 !important; }
       #panel-innings-2 tbody tr td:not(:first-child) { color: #F0F6FC !important; }
+      svg line[stroke="#00E676"] { stroke: ${c1} !important; }
+      svg circle[fill="#00E676"] { fill: ${c1} !important; }
     `;
     try { localStorage.setItem('kb_team_theme', JSON.stringify({ c1, c2 })); } catch {}
   }
@@ -809,7 +811,7 @@
             line.setAttribute('y1', '130');
             line.setAttribute('x2', x2.toFixed(1));
             line.setAttribute('y2', y2.toFixed(1));
-            line.setAttribute('stroke', br >= 6 ? '#FFC400' : br === 4 ? '#00E676' : '#94A3B8');
+            line.setAttribute('stroke', br >= 6 ? '#FFC400' : br === 4 ? 'var(--team-primary, #38BDF8)' : '#94A3B8');
             line.setAttribute('stroke-width', br >= 4 ? '2.5' : '1.5');
             line.setAttribute('stroke-linecap', 'round');
             wwSvg.appendChild(line);
