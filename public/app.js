@@ -599,40 +599,10 @@
   // --- Scorecard Page Wireup (live data, no hardcoded rows) ---
   async function renderScorecard(sb, balls) {
     if (!location.pathname.includes('scorecard')) return;
-    const main = document.querySelector('main') || document.body;
-    let liveCard = document.getElementById('kb-live-scorecard');
-    if (!liveCard) {
-      liveCard = document.createElement('section');
-      liveCard.id = 'kb-live-scorecard';
-      liveCard.className = 'rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md mb-4';
-      main.prepend(liveCard);
-    }
+    if (!sb) return;
 
-    if (!sb) {
-      liveCard.innerHTML = '<p class="text-sm text-on-surface-muted">Loading live scorecard...</p>';
-      return;
-    }
-
-    // Wire innings tabs so switching innings updates the live scorecard
-    if (!liveCard.dataset.tabsWired) {
-      liveCard.dataset.tabsWired = '1';
-      document.querySelectorAll('.innings-tab').forEach((tab) => {
-        tab.addEventListener('click', () => {
-          const inn = tab.getAttribute('data-innings');
-          if (inn === '1') {
-            liveCard.innerHTML = `
-              <div class="flex items-center justify-between">
-                <span class="font-label text-label-sm text-primary-container uppercase tracking-wider">Innings 1 • AUS</span>
-                <span class="font-mono text-mono-md text-on-surface tabular-nums">312/7 (50.0 ov) • CRR 6.24</span>
-              </div>
-              <p class="text-xs text-on-surface-muted">Australia completed 50.0 overs. Target for India: 313.</p>
-            `;
-          } else {
-            renderScorecard(sb, balls);
-          }
-        });
-      });
-    }
+    const panel2 = document.getElementById('panel-innings-2');
+    if (!panel2) return;
 
     const inningsBalls = (balls || []).filter(
       (b) => (!sb.cycle || b.cycle === sb.cycle) && (!b.innings || b.innings === sb.innings)
@@ -663,31 +633,53 @@
       }
     }
 
-    const batterRows = Array.from(batterMap.entries())
-      .map(([name, s]) => `<button type="button" data-kb-batter="${name}" class="w-full flex justify-between text-sm py-1.5 px-1 border-b border-outline-variant/50 hover:bg-surface-container-low text-left transition"><span>${name}${s.out ? '' : '*'}</span><span class="font-mono tabular-nums">${s.runs} (${s.balls}) • 4s:${s.fours} 6s:${s.sixes}</span></button>`)
-      .join('') || '<p class="text-xs text-on-surface-muted">No batting deliveries recorded yet.</p>';
+    // Update Batting - IND header & tbody in #panel-innings-2
+    const articles = panel2.querySelectorAll('article');
+    const batCard = articles[0];
+    if (batCard) {
+      const scoreSpan = batCard.querySelector('header > span');
+      if (scoreSpan) scoreSpan.textContent = `${sb.runs}/${sb.wickets} (${sb.overs})`;
+      const tbody = batCard.querySelector('tbody');
+      if (tbody && batterMap.size > 0) {
+        tbody.innerHTML = Array.from(batterMap.entries()).map(([name, s]) => {
+          const sr = s.balls > 0 ? ((s.runs / s.balls) * 100).toFixed(1) : '0.0';
+          const isStriker = name === sb.striker && !s.out;
+          return `<tr data-kb-batter="${name}" class="cursor-pointer hover:bg-surface-container-low ${isStriker ? 'bg-surface-container-low/70' : ''}">
+            <td class="py-gutter-sm pr-gutter-sm font-title text-title-md ${s.out ? 'text-on-surface-muted' : 'text-on-surface'}">${isStriker ? '<span class="inline-block w-2 h-2 rounded-full bg-primary-container mr-1.5"></span>' : ''}${name}${s.out ? '' : '*'}</td>
+            <td class="py-gutter-sm px-gutter-xs text-right ${isStriker ? 'text-primary-container' : 'text-on-surface'} font-semibold">${s.runs}${s.out ? '' : '*'}</td>
+            <td class="py-gutter-sm px-gutter-xs text-right text-on-surface">${s.balls}</td>
+            <td class="py-gutter-sm px-gutter-xs text-right text-on-surface">${s.fours}</td>
+            <td class="py-gutter-sm px-gutter-xs text-right ${s.sixes > 0 ? 'text-secondary-container' : 'text-on-surface'}">${s.sixes}</td>
+            <td class="py-gutter-sm pl-gutter-xs text-right text-on-surface-muted">${sr}</td>
+          </tr>`;
+        }).join('');
+      }
+      const pshipSpan = batCard.querySelector('footer span:last-child');
+      if (pshipSpan) pshipSpan.textContent = `${sb.partnershipRuns} runs (${sb.partnershipBalls} balls)`;
+    }
 
-    const bowlerRows = Array.from(bowlerMap.entries())
-      .map(([name, s]) => `<div class="flex justify-between text-sm py-1 border-b border-outline-variant/50"><span>${name}</span><span class="font-mono tabular-nums">${Math.floor(s.balls / 6)}.${s.balls % 6} ov • ${s.runs}R • ${s.wickets}W</span></div>`)
-      .join('') || '<p class="text-xs text-on-surface-muted">No bowling deliveries recorded yet.</p>';
-
-    liveCard.innerHTML = `
-      <div class="flex items-center justify-between">
-        <span class="font-label text-label-sm text-primary-container uppercase tracking-wider">Live Innings Scorecard</span>
-        <span class="font-mono text-mono-md text-on-surface tabular-nums">${sb.runs}/${sb.wickets} (${sb.overs} ov) • CRR ${sb.crr}</span>
-      </div>
-      <div>
-        <h3 class="font-label text-label-sm text-on-surface-muted uppercase mb-1">Batting <span class="text-[11px] normal-case text-on-surface-muted">(click a batter for Wagon Wheel)</span></h3>
-        ${batterRows}
-      </div>
-      <div>
-        <h3 class="font-label text-label-sm text-on-surface-muted uppercase mb-1">Bowling</h3>
-        ${bowlerRows}
-      </div>
-    `;
+    // Update Bowling - AUS tbody in #panel-innings-2
+    const bowlCard = articles[1];
+    if (bowlCard) {
+      const tbody = bowlCard.querySelector('tbody');
+      if (tbody && bowlerMap.size > 0) {
+        tbody.innerHTML = Array.from(bowlerMap.entries()).map(([name, s]) => {
+          const ov = `${Math.floor(s.balls / 6)}.${s.balls % 6}`;
+          const econ = s.balls > 0 ? (s.runs / (s.balls / 6)).toFixed(2) : '0.00';
+          return `<tr>
+            <td class="py-gutter-sm pr-gutter-sm font-title text-title-md text-on-surface">${name}</td>
+            <td class="py-gutter-sm px-gutter-xs text-right text-on-surface">${ov}</td>
+            <td class="py-gutter-sm px-gutter-xs text-right text-on-surface">0</td>
+            <td class="py-gutter-sm px-gutter-xs text-right text-on-surface">${s.runs}</td>
+            <td class="py-gutter-sm px-gutter-xs text-right ${s.wickets > 0 ? 'text-wicket-red font-semibold' : 'text-on-surface'}">${s.wickets}</td>
+            <td class="py-gutter-sm pl-gutter-xs text-right text-on-surface-muted">${econ}</td>
+          </tr>`;
+        }).join('');
+      }
+    }
 
     // Enhance existing Fall of Wickets section with all actual wickets
-    const fowHeading = Array.from(document.querySelectorAll('h2')).find((h) => /fall of wickets/i.test(h.textContent));
+    const fowHeading = Array.from(panel2.querySelectorAll('h2')).find((h) => /fall of wickets/i.test(h.textContent));
     const fowContainer = fowHeading ? fowHeading.nextElementSibling : null;
     if (fowContainer) {
       const fowList = [];
@@ -700,13 +692,13 @@
           fowList.push(`<span class="shrink-0 rounded-full bg-surface-container border border-outline-variant px-gutter-md py-gutter-xs font-mono text-mono-sm text-on-surface tabular-nums"><span class="text-wicket-red">${wktSum}-${runSum}</span> ${b.batsman || 'Batter'} (${b.overLabel || ''})</span>`);
         }
       }
-      if (fowList.length > 0) {
-        fowContainer.innerHTML = fowList.join('');
-      }
+      fowContainer.innerHTML = fowList.length
+        ? fowList.join('')
+        : '<span class="text-xs text-on-surface-muted">No wickets fallen yet.</span>';
     }
 
     // Enhance existing Wagon Wheel card to work for any selected batter
-    const wwCard = Array.from(document.querySelectorAll('article')).find((a) => /WAGON WHEEL/i.test(a.textContent));
+    const wwCard = Array.from(panel2.querySelectorAll('article')).find((a) => /WAGON WHEEL/i.test(a.textContent));
     if (wwCard) {
       const wwTitle = wwCard.querySelector('h2');
       const wwMeta = wwCard.querySelector('header > span');
@@ -744,8 +736,8 @@
           }
         }
       }
-      liveCard.querySelectorAll('[data-kb-batter]').forEach((btn) => {
-        btn.addEventListener('click', () => updateWagonWheel(btn.getAttribute('data-kb-batter')));
+      panel2.querySelectorAll('[data-kb-batter]').forEach((row) => {
+        row.addEventListener('click', () => updateWagonWheel(row.getAttribute('data-kb-batter')));
       });
       const firstBatter = Array.from(batterMap.keys())[0];
       if (firstBatter) updateWagonWheel(firstBatter);
