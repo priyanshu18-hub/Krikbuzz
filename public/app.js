@@ -671,6 +671,36 @@
       .map(([name, s]) => `<div class="flex justify-between text-sm py-1 border-b border-outline-variant/50"><span>${name}</span><span class="font-mono tabular-nums">${Math.floor(s.balls / 6)}.${s.balls % 6} ov • ${s.runs}R • ${s.wickets}W</span></div>`)
       .join('') || '<p class="text-xs text-on-surface-muted">No bowling deliveries recorded yet.</p>';
 
+    const fowList = [];
+    let runSum = 0;
+    let wktSum = 0;
+    for (const b of inningsBalls) {
+      runSum += Number(b.runs || 0);
+      if (b.isWicket) {
+        wktSum += 1;
+        fowList.push(`${wktSum}-${runSum} ${b.batsman || 'Batter'} (${b.overLabel || ''})`);
+      }
+    }
+
+    const batterNames = Array.from(batterMap.keys());
+    const selectedBatter = batterNames[0] || '';
+
+    function renderWagonZones(batterName) {
+      const zones = new Map();
+      for (const b of inningsBalls) {
+        if (b.batsman !== batterName) continue;
+        const br = b.batterRuns !== undefined ? b.batterRuns : (b.extras === 'WD' || b.extras === 'B' || b.extras === 'LB' ? 0 : b.runs || 0);
+        if (br <= 0) continue;
+        const z = b.shotZone || 'straight';
+        zones.set(z, (zones.get(z) || 0) + br);
+      }
+      if (zones.size === 0) return '<p class="text-xs text-on-surface-muted">No scoring shots recorded for this batter yet.</p>';
+      return Array.from(zones.entries())
+        .sort((a, b) => b[1] - a[1])
+        .map(([z, r]) => `<span class="rounded-full bg-surface-container-low border border-outline-variant px-2.5 py-1 text-xs font-mono">${z}: <strong class="text-primary-container">${r}</strong></span>`)
+        .join('');
+    }
+
     liveCard.innerHTML = `
       <div class="flex items-center justify-between">
         <span class="font-label text-label-sm text-primary-container uppercase tracking-wider">Live Innings Scorecard</span>
@@ -681,10 +711,33 @@
         ${batterRows}
       </div>
       <div>
+        <h3 class="font-label text-label-sm text-on-surface-muted uppercase mb-1">Fall of Wickets (${fowList.length})</h3>
+        <div class="flex flex-wrap gap-1.5">
+          ${fowList.length ? fowList.map((f) => `<span class="rounded-full bg-surface-container-low border border-outline-variant px-2.5 py-0.5 text-xs font-mono">${f}</span>`).join('') : '<span class="text-xs text-on-surface-muted">No wickets fallen yet.</span>'}
+        </div>
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <h3 class="font-label text-label-sm text-on-surface-muted uppercase">Wagon Wheel (All Batters)</h3>
+          ${batterNames.length ? `<select id="kb-ww-batter" class="rounded bg-surface-container-low border border-outline-variant px-2 py-0.5 text-xs text-on-surface">${batterNames.map((n) => `<option value="${n}">${n}</option>`).join('')}</select>` : ''}
+        </div>
+        <div id="kb-ww-zones" class="flex flex-wrap gap-1.5">
+          ${selectedBatter ? renderWagonZones(selectedBatter) : '<span class="text-xs text-on-surface-muted">No batter data yet.</span>'}
+        </div>
+      </div>
+      <div>
         <h3 class="font-label text-label-sm text-on-surface-muted uppercase mb-1">Bowling</h3>
         ${bowlerRows}
       </div>
     `;
+
+    const wwSelect = document.getElementById('kb-ww-batter');
+    const wwZones = document.getElementById('kb-ww-zones');
+    if (wwSelect && wwZones) {
+      wwSelect.addEventListener('change', () => {
+        wwZones.innerHTML = renderWagonZones(wwSelect.value);
+      });
+    }
   }
 
   // --- WebSocket Connection with Ordered Reconnect Replay ---
