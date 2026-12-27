@@ -433,6 +433,28 @@
         if (matchPred) {
           applyLockedUI(matchPred.over, matchPred.bucket);
         }
+        // Render user's predictions in Recent Overs section
+        const recentHeading = Array.from(document.querySelectorAll('h2')).find((h) => /recent overs/i.test(h.textContent));
+        const recentList = recentHeading ? recentHeading.parentElement?.nextElementSibling : null;
+        if (recentList && Array.isArray(preds) && preds.length > 0) {
+          recentList.innerHTML = preds
+            .slice()
+            .sort((a, b) => b.over - a.over)
+            .slice(0, 6)
+            .map((p) => {
+              const statusBadge = p.scored
+                ? `<span class="font-mono text-mono-sm ${p.points > 0 ? 'text-primary-container' : 'text-on-surface-muted'}">${p.points > 0 ? '+' + p.points + ' pts' : '0 pts'}</span>`
+                : `<span class="font-mono text-mono-sm text-secondary-container">Pending</span>`;
+              return `<div class="rounded-md bg-surface-container border border-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-mono text-mono-sm text-on-surface-muted">OV ${p.over}</span>
+                  <span class="font-title text-title-md text-on-surface">${p.bucket} runs</span>
+                </div>
+                ${statusBadge}
+              </div>`;
+            })
+            .join('');
+        }
       } catch {
         // Ignore if unauthenticated or no predictions yet
       }

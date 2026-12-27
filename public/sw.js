@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'krikbuzz-live-v7';
+﻿const CACHE_NAME = 'krikbuzz-live-v8';
 const ASSETS = ['/', '/index.html', '/live', '/live.html', '/scorecard.html', '/app.js', '/manifest.json'];
 
 self.addEventListener('install', (e) => {
