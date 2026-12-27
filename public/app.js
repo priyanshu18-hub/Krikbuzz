@@ -166,10 +166,34 @@
       .text-primary-container { color: ${c1} !important; }
       .bg-primary-container { background-color: ${c1} !important; color: #080D18 !important; }
       .border-primary-container { border-color: ${c1} !important; }
+      .hover\\:bg-primary:hover { background-color: ${c2} !important; color: #080D18 !important; }
+      .hover\\:text-primary:hover { color: ${c1} !important; }
+      .hover\\:border-primary:hover { border-color: ${c1} !important; }
       .text-secondary-container { color: ${c2} !important; }
       .bg-secondary-container { background-color: ${c2} !important; color: #080D18 !important; }
+      .border-secondary-container { border-color: ${c2} !important; }
     `;
+    try { localStorage.setItem('kb_team_theme', JSON.stringify({ c1, c2 })); } catch {}
   }
+
+  // Apply cached/default team theme immediately to prevent green-to-team color flash
+  (function applyInitialTeamTheme() {
+    let c1 = '#38BDF8';
+    let c2 = '#FFC400';
+    try {
+      const saved = JSON.parse(localStorage.getItem('kb_team_theme') || 'null');
+      if (saved && saved.c1 && saved.c2) { c1 = saved.c1; c2 = saved.c2; }
+    } catch {}
+    applyTeamTheme({ teamA: { code: '' }, teamB: { code: '' } });
+    const styleEl = document.getElementById('kb-team-theme');
+    if (styleEl) {
+      document.documentElement.style.setProperty('--team-primary', c1);
+      document.documentElement.style.setProperty('--team-secondary', c2);
+      styleEl.textContent = styleEl.textContent
+        .replace(/#00E676/g, c1)
+        .replace(/#FFC400/g, c2);
+    }
+  })();
 
   let currentCycle = null;
 
