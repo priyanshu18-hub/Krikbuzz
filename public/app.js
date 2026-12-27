@@ -229,7 +229,14 @@
       const t = s.textContent.trim();
       if (t.startsWith('overs ')) s.textContent = `overs ${sb.overs}`;
       if (t.startsWith('OV ')) s.textContent = `OV ${sb.activeOverNumber}`;
+      if (/^OPEN FOR OVER \d+$/i.test(t)) s.textContent = `OPEN FOR OVER ${sb.activeOverNumber + 1}`;
     });
+    if (location.pathname.includes('predictions')) {
+      const h1Pred = document.querySelector('main h1');
+      if (h1Pred && /Runs in Over \d+\?/i.test(h1Pred.textContent)) {
+        h1Pred.textContent = `Runs in Over ${sb.activeOverNumber + 1}?`;
+      }
+    }
 
     // Update CRR, RRR, P'ship in 3-col grid
     const grids = document.querySelectorAll('.grid-cols-3 > div');
