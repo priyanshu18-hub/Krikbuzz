@@ -1,0 +1,369 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Match Centre — Krikbuzz Live</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pitch-navy': '#0B0F1A',
+        'cricket-green': '#00E676',
+        'six-gold': '#FEC300',
+        'wicket-red': '#FF5353',
+        'primary': '#75FF9E',
+        'on-primary': '#003918',
+        'primary-container': '#00E676',
+        'on-primary-container': '#003918',
+        'secondary': '#FFE5B1',
+        'on-secondary': '#3F2E00',
+        'secondary-container': '#FEC300',
+        'on-secondary-container': '#3F2E00',
+        'tertiary': '#FFDEC4',
+        'on-tertiary': '#4B2800',
+        'tertiary-container': '#FFBA79',
+        'on-tertiary-container': '#4B2800',
+        'error': '#FFB3AE',
+        'on-error': '#68000C',
+        'error-container': '#930015',
+        'on-error-container': '#FFDAD7',
+        'background': '#0B0F1A',
+        'on-background': '#DFE2F2',
+        'surface': '#0F131E',
+        'surface-dim': '#0B0F1A',
+        'surface-bright': '#353945',
+        'surface-container-lowest': '#0A0E19',
+        'surface-container-low': '#171B27',
+        'surface-container': '#1B1F2B',
+        'surface-container-high': '#262A36',
+        'surface-container-highest': '#313441',
+        'on-surface': '#FFFFFF',
+        'on-surface-muted': '#A7ABBA',
+        'surface-variant': '#3B4A3D',
+        'on-surface-variant': '#BACBB9',
+        'outline': '#859585',
+        'outline-variant': '#2C303C',
+        'inverse-surface': '#DFE2F2',
+        'inverse-on-surface': '#171B27',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '120ms',
+        'card-enter': '220ms',
+        'live-pulse': '1800ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'card-enter': '0ms',
+        'live-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'card-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'live-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.15); }
+    }
+    @keyframes latestGlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+    .animate-live-dot { animation: livePulse 1800ms ease-in-out infinite; }
+    .animate-latest-ball { animation: latestGlow 2200ms ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-live-dot, .animate-latest-ball { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-pitch-navy text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <div class="min-h-[884px] w-full max-w-2xl mx-auto flex flex-col gap-gutter-lg px-page-margin pt-gutter-md pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Sticky Top Scoreboard Card -->
+    <header class="sticky top-gutter-sm z-30">
+      <a href="/scorecard.html" aria-label="Open full Scorecard and Wagon Wheel" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="block rounded-lg bg-surface-container border border-outline-variant p-gutter-lg shadow-lg shadow-black/50 flex flex-col gap-gutter-md transition-colors duration-tap-feedback ease-tap-feedback hover:border-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+        <!-- Match Meta & Live Badge -->
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider" data-design-text-token="label-sm">ODI 3 • MCG</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-primary-container" data-design-text-token="label-sm">
+              Scorecard
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">keyboard_arrow_up</span>
+            </span>
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs rounded-full bg-surface-container-high border border-outline-variant px-gutter-sm py-gutter-xs text-primary-container font-label">
+              <span class="w-2 h-2 rounded-full bg-primary-container animate-live-dot"></span>
+              <span class="text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">LIVE</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Teams + Big Score -->
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <!-- IND Flag SVG -->
+              <svg class="w-6 h-4 rounded-sm shrink-0" viewBox="0 0 24 16" aria-hidden="true">
+                <rect width="24" height="5.33" fill="#FF9933"></rect>
+                <rect y="5.33" width="24" height="5.34" fill="#FFFFFF"></rect>
+                <rect y="10.67" width="24" height="5.33" fill="#138808"></rect>
+                <circle cx="12" cy="8" r="1.8" fill="none" stroke="#000080" stroke-width="0.6"></circle>
+              </svg>
+              <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">IND</span>
+              <span class="font-label text-label-sm text-primary-container" data-design-text-token="label-sm">BATTING</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <!-- AUS Flag SVG -->
+              <svg class="w-6 h-4 rounded-sm shrink-0" viewBox="0 0 24 16" aria-hidden="true">
+                <rect width="24" height="16" fill="#00008B"></rect>
+                <rect width="10" height="8" fill="#012169"></rect>
+                <path d="M0 0 L10 8 M10 0 L0 8" stroke="#FFFFFF" stroke-width="1.2"></path>
+                <path d="M5 0 V8 M0 4 H10" stroke="#FFFFFF" stroke-width="2"></path>
+                <path d="M5 0 V8 M0 4 H10" stroke="#C8102E" stroke-width="1"></path>
+                <circle cx="18" cy="5" r="1" fill="#FFFFFF"></circle>
+                <circle cx="16" cy="10" r="0.8" fill="#FFFFFF"></circle>
+                <circle cx="20" cy="9" r="0.8" fill="#FFFFFF"></circle>
+                <circle cx="18" cy="13" r="0.9" fill="#FFFFFF"></circle>
+              </svg>
+              <span class="font-title text-title-md text-on-surface-muted" data-design-text-token="title-md">AUS</span>
+              <span class="font-mono text-mono-md text-on-surface-muted tabular-nums" data-design-text-token="mono-md">312/7 (50)</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-end">
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface tabular-nums leading-none">187/4</h1>
+            <span class="font-mono text-mono-md text-on-surface-muted tabular-nums" data-design-text-token="mono-md">overs 28.3</span>
+          </div>
+        </div>
+
+        <!-- Run Rate, Required Rate, Current Partnership -->
+        <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">CRR</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">6.56</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">RRR</span>
+            <span class="font-mono text-mono-md text-secondary-container tabular-nums" data-design-text-token="mono-md">8.12</span>
+          </div>
+          <div class="flex flex-col items-end">
+            <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">P&#39;ship</span>
+            <span class="font-mono text-mono-md text-primary-container tabular-nums" data-design-text-token="mono-md">74 (41)</span>
+          </div>
+        </div>
+
+        <!-- Compact Over Progress Bar -->
+        <div class="flex items-center justify-between gap-gutter-sm bg-surface-container-low rounded-md px-gutter-md py-gutter-sm">
+          <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">OV 29</span>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-surface-container-highest text-on-surface font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1</span>
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-secondary-container text-on-secondary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">6</span>
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">4</span>
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full border border-outline-variant text-on-surface-muted font-mono text-mono-sm" aria-label="Ball 4 pending">•</span>
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full border border-outline-variant text-on-surface-muted font-mono text-mono-sm" aria-label="Ball 5 pending">•</span>
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full border border-outline-variant text-on-surface-muted font-mono text-mono-sm" aria-label="Ball 6 pending">•</span>
+          </div>
+          <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">11 runs</span>
+        </div>
+      </a>
+    </header>
+
+    <!-- Live Ball-by-Ball Feed -->
+    <main class="flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm px-gutter-xs">
+        <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Ball-by-Ball</h2>
+        <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Gill 42* • Rahul 31*</span>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm" role="feed" aria-label="Live ball-by-ball commentary">
+
+        <!-- Latest Ball (28.3) — Boundary (Green) with subtle pulse -->
+        <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-surface-container border border-primary-container p-gutter-md flex items-center gap-gutter-md">
+          <div class="flex flex-col items-center shrink-0 w-11">
+            <span class="font-mono text-mono-md text-primary-container tabular-nums" data-design-text-token="mono-md">28.3</span>
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-primary-container uppercase" data-design-text-token="label-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-live-dot"></span>
+              NOW
+            </span>
+          </div>
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary-container text-on-primary-container font-headline text-headline-md shrink-0 tabular-nums">
+            <span data-design-text-token="headline-md">4</span>
+          </span>
+          <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Gill • Starc</p>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+              Full outside off, Gill leans in and creams it through extra cover for four.
+            </p>
+          </div>
+        </article>
+
+        <!-- 28.2 — Six (Gold) -->
+        <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-surface-container-low border border-secondary-container p-gutter-md flex items-center gap-gutter-md">
+          <div class="flex flex-col items-center shrink-0 w-11">
+            <span class="font-mono text-mono-md text-secondary-container tabular-nums" data-design-text-token="mono-md">28.2</span>
+          </div>
+          <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container font-headline text-headline-md shrink-0 tabular-nums">
+            <span data-design-text-token="headline-md">6</span>
+          </span>
+          <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Gill • Starc</p>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+              Short ball at the ribs and Gill swivels cleanly, sailing 84m over deep square leg!
+            </p>
+          </div>
+        </article>
+
+        <!-- 28.1 — Single -->
+        <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-md flex items-center gap-gutter-md">
+          <div class="flex flex-col items-center shrink-0 w-11">
+            <span class="font-mono text-mono-md text-on-surface-muted tabular-nums" data-design-text-token="mono-md">28.1</span>
+          </div>
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-highest text-on-surface font-headline text-headline-md shrink-0 tabular-nums">
+            <span data-design-text-token="headline-md">1</span>
+          </span>
+          <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Rahul • Starc</p>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+              Angled across at 143 kph, dabbed down to third man to rotate strike.
+            </p>
+          </div>
+        </article>
+
+        <!-- 27.6 — Dot ball -->
+        <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-md flex items-center gap-gutter-md">
+          <div class="flex flex-col items-center shrink-0 w-11">
+            <span class="font-mono text-mono-md text-on-surface-muted tabular-nums" data-design-text-token="mono-md">27.6</span>
+          </div>
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-highest text-on-surface-muted font-headline text-headline-md shrink-0 tabular-nums">
+            <span data-design-text-token="headline-md">0</span>
+          </span>
+          <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Gill • Zampa</p>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+              Flat wrong&#39;un on off stump, defended back down the pitch.
+            </p>
+          </div>
+        </article>
+
+        <!-- 27.5 — Boundary (Green) -->
+        <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-md flex items-center gap-gutter-md">
+          <div class="flex flex-col items-center shrink-0 w-11">
+            <span class="font-mono text-mono-md text-on-surface-muted tabular-nums" data-design-text-token="mono-md">27.5</span>
+          </div>
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary-container text-on-primary-container font-headline text-headline-md shrink-0 tabular-nums">
+            <span data-design-text-token="headline-md">4</span>
+          </span>
+          <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Gill • Zampa</p>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+              Tossed up wide, swept hard in front of square past deep midwicket.
+            </p>
+          </div>
+        </article>
+
+        <!-- 26.4 — Wicket (Red) -->
+        <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-error-container border border-wicket-red p-gutter-md flex items-center gap-gutter-md">
+          <div class="flex flex-col items-center shrink-0 w-11">
+            <span class="font-mono text-mono-md text-on-error-container tabular-nums" data-design-text-token="mono-md">26.4</span>
+          </div>
+          <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-wicket-red text-surface-container-lowest font-headline text-headline-md shrink-0">
+            <span data-design-text-token="headline-md">W</span>
+          </span>
+          <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <p class="font-title text-title-md text-on-error-container" data-design-text-token="title-md">Iyer c Carey b Hazlewood</p>
+            <p class="font-body text-body-md text-on-error-container text-pretty" data-design-text-token="body-md">
+              OUT! Extra bounce off a hard length, takes the shoulder of the bat to Carey.
+            </p>
+          </div>
+        </article>
+
+      </div>
+    </main>
+
+    <!-- Floating Bottom Navigation / Quick Actions -->
+    <nav aria-label="Match actions" class="fixed bottom-gutter-lg left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-xl">
+      <div class="rounded-full bg-surface-container-high border border-outline-variant p-gutter-xs shadow-lg shadow-black/60 grid grid-cols-4 gap-gutter-xs">
+        <a href="/predictions.html" class="min-w-0 flex flex-col items-center justify-center gap-gutter-xs rounded-full py-gutter-sm text-on-surface hover:bg-surface-container-highest transition-colors duration-tap-feedback ease-tap-feedback">
+          <span class="material-symbols-outlined text-title-lg text-primary-container" aria-hidden="true">bolt</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Predictions</span>
+        </a>
+        <a href="/chat.html" class="min-w-0 flex flex-col items-center justify-center gap-gutter-xs rounded-full py-gutter-sm text-on-surface hover:bg-surface-container-highest transition-colors duration-tap-feedback ease-tap-feedback">
+          <span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">forum</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Chat</span>
+        </a>
+        <a href="/ask.html" class="min-w-0 flex flex-col items-center justify-center gap-gutter-xs rounded-full py-gutter-sm text-on-surface hover:bg-surface-container-highest transition-colors duration-tap-feedback ease-tap-feedback">
+          <span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">auto_awesome</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Ask Match</span>
+        </a>
+        <a href="/leaderboard.html" class="min-w-0 flex flex-col items-center justify-center gap-gutter-xs rounded-full py-gutter-sm text-on-surface hover:bg-surface-container-highest transition-colors duration-tap-feedback ease-tap-feedback">
+          <span class="material-symbols-outlined text-title-lg text-secondary-container" aria-hidden="true">leaderboard</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Leaderboard</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+
+  <script src="/app.js"></script>
+</body></html>
