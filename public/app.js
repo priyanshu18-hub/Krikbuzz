@@ -169,6 +169,7 @@
       .hover\\:bg-primary:hover { background-color: ${c2} !important; color: #080D18 !important; }
       .hover\\:text-primary:hover { color: ${c1} !important; }
       .hover\\:border-primary:hover { border-color: ${c1} !important; }
+      .hover\\:border-primary-container:hover { border-color: ${c1} !important; }
       .text-secondary-container { color: ${c2} !important; }
       .bg-secondary-container { background-color: ${c2} !important; color: #080D18 !important; }
       .border-secondary-container { border-color: ${c2} !important; }
