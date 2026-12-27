@@ -664,42 +664,12 @@
     }
 
     const batterRows = Array.from(batterMap.entries())
-      .map(([name, s]) => `<div class="flex justify-between text-sm py-1 border-b border-outline-variant/50"><span>${name}${s.out ? '' : '*'}</span><span class="font-mono tabular-nums">${s.runs} (${s.balls}) • 4s:${s.fours} 6s:${s.sixes}</span></div>`)
+      .map(([name, s]) => `<button type="button" data-kb-batter="${name}" class="w-full flex justify-between text-sm py-1.5 px-1 border-b border-outline-variant/50 hover:bg-surface-container-low text-left transition"><span>${name}${s.out ? '' : '*'}</span><span class="font-mono tabular-nums">${s.runs} (${s.balls}) • 4s:${s.fours} 6s:${s.sixes}</span></button>`)
       .join('') || '<p class="text-xs text-on-surface-muted">No batting deliveries recorded yet.</p>';
 
     const bowlerRows = Array.from(bowlerMap.entries())
       .map(([name, s]) => `<div class="flex justify-between text-sm py-1 border-b border-outline-variant/50"><span>${name}</span><span class="font-mono tabular-nums">${Math.floor(s.balls / 6)}.${s.balls % 6} ov • ${s.runs}R • ${s.wickets}W</span></div>`)
       .join('') || '<p class="text-xs text-on-surface-muted">No bowling deliveries recorded yet.</p>';
-
-    const fowList = [];
-    let runSum = 0;
-    let wktSum = 0;
-    for (const b of inningsBalls) {
-      runSum += Number(b.runs || 0);
-      if (b.isWicket) {
-        wktSum += 1;
-        fowList.push(`${wktSum}-${runSum} ${b.batsman || 'Batter'} (${b.overLabel || ''})`);
-      }
-    }
-
-    const batterNames = Array.from(batterMap.keys());
-    const selectedBatter = batterNames[0] || '';
-
-    function renderWagonZones(batterName) {
-      const zones = new Map();
-      for (const b of inningsBalls) {
-        if (b.batsman !== batterName) continue;
-        const br = b.batterRuns !== undefined ? b.batterRuns : (b.extras === 'WD' || b.extras === 'B' || b.extras === 'LB' ? 0 : b.runs || 0);
-        if (br <= 0) continue;
-        const z = b.shotZone || 'straight';
-        zones.set(z, (zones.get(z) || 0) + br);
-      }
-      if (zones.size === 0) return '<p class="text-xs text-on-surface-muted">No scoring shots recorded for this batter yet.</p>';
-      return Array.from(zones.entries())
-        .sort((a, b) => b[1] - a[1])
-        .map(([z, r]) => `<span class="rounded-full bg-surface-container-low border border-outline-variant px-2.5 py-1 text-xs font-mono">${z}: <strong class="text-primary-container">${r}</strong></span>`)
-        .join('');
-    }
 
     liveCard.innerHTML = `
       <div class="flex items-center justify-between">
@@ -707,23 +677,8 @@
         <span class="font-mono text-mono-md text-on-surface tabular-nums">${sb.runs}/${sb.wickets} (${sb.overs} ov) • CRR ${sb.crr}</span>
       </div>
       <div>
-        <h3 class="font-label text-label-sm text-on-surface-muted uppercase mb-1">Batting</h3>
+        <h3 class="font-label text-label-sm text-on-surface-muted uppercase mb-1">Batting <span class="text-[11px] normal-case text-on-surface-muted">(click a batter for Wagon Wheel)</span></h3>
         ${batterRows}
-      </div>
-      <div>
-        <h3 class="font-label text-label-sm text-on-surface-muted uppercase mb-1">Fall of Wickets (${fowList.length})</h3>
-        <div class="flex flex-wrap gap-1.5">
-          ${fowList.length ? fowList.map((f) => `<span class="rounded-full bg-surface-container-low border border-outline-variant px-2.5 py-0.5 text-xs font-mono">${f}</span>`).join('') : '<span class="text-xs text-on-surface-muted">No wickets fallen yet.</span>'}
-        </div>
-      </div>
-      <div>
-        <div class="flex items-center justify-between mb-1.5">
-          <h3 class="font-label text-label-sm text-on-surface-muted uppercase">Wagon Wheel (All Batters)</h3>
-          ${batterNames.length ? `<select id="kb-ww-batter" class="rounded bg-surface-container-low border border-outline-variant px-2 py-0.5 text-xs text-on-surface">${batterNames.map((n) => `<option value="${n}">${n}</option>`).join('')}</select>` : ''}
-        </div>
-        <div id="kb-ww-zones" class="flex flex-wrap gap-1.5">
-          ${selectedBatter ? renderWagonZones(selectedBatter) : '<span class="text-xs text-on-surface-muted">No batter data yet.</span>'}
-        </div>
       </div>
       <div>
         <h3 class="font-label text-label-sm text-on-surface-muted uppercase mb-1">Bowling</h3>
@@ -731,12 +686,69 @@
       </div>
     `;
 
-    const wwSelect = document.getElementById('kb-ww-batter');
-    const wwZones = document.getElementById('kb-ww-zones');
-    if (wwSelect && wwZones) {
-      wwSelect.addEventListener('change', () => {
-        wwZones.innerHTML = renderWagonZones(wwSelect.value);
+    // Enhance existing Fall of Wickets section with all actual wickets
+    const fowHeading = Array.from(document.querySelectorAll('h2')).find((h) => /fall of wickets/i.test(h.textContent));
+    const fowContainer = fowHeading ? fowHeading.nextElementSibling : null;
+    if (fowContainer) {
+      const fowList = [];
+      let runSum = 0;
+      let wktSum = 0;
+      for (const b of inningsBalls) {
+        runSum += Number(b.runs || 0);
+        if (b.isWicket) {
+          wktSum += 1;
+          fowList.push(`<span class="shrink-0 rounded-full bg-surface-container border border-outline-variant px-gutter-md py-gutter-xs font-mono text-mono-sm text-on-surface tabular-nums"><span class="text-wicket-red">${wktSum}-${runSum}</span> ${b.batsman || 'Batter'} (${b.overLabel || ''})</span>`);
+        }
+      }
+      if (fowList.length > 0) {
+        fowContainer.innerHTML = fowList.join('');
+      }
+    }
+
+    // Enhance existing Wagon Wheel card to work for any selected batter
+    const wwCard = Array.from(document.querySelectorAll('article')).find((a) => /WAGON WHEEL/i.test(a.textContent));
+    if (wwCard) {
+      const wwTitle = wwCard.querySelector('h2');
+      const wwMeta = wwCard.querySelector('header > span');
+      const wwSvg = wwCard.querySelector('svg');
+      const zoneAngles = {
+        'third man': 35, 'point': 75, 'cover': 105, 'extra cover': 125,
+        'long off': 155, 'straight': 180, 'long on': 205, 'midwicket': 235,
+        'square leg': 265, 'fine leg': 315,
+      };
+      function updateWagonWheel(batterName) {
+        const stats = batterMap.get(batterName);
+        if (!stats) return;
+        if (wwTitle) wwTitle.textContent = `${batterName}${stats.out ? '' : '*'} - ${stats.runs} (${stats.balls})`;
+        if (wwMeta) wwMeta.textContent = `${stats.fours}x4 • ${stats.sixes}x6`;
+        if (wwSvg) {
+          wwSvg.querySelectorAll('.kb-ww-shot').forEach((el) => el.remove());
+          for (const b of inningsBalls) {
+            if (b.batsman !== batterName) continue;
+            const br = b.batterRuns !== undefined ? b.batterRuns : (b.extras === 'WD' || b.extras === 'B' || b.extras === 'LB' ? 0 : b.runs || 0);
+            if (br <= 0) continue;
+            const angle = (zoneAngles[(b.shotZone || 'straight').toLowerCase()] || 180) * (Math.PI / 180);
+            const len = br >= 6 ? 112 : br === 4 ? 100 : 65;
+            const x2 = 130 + Math.sin(angle) * len;
+            const y2 = 130 - Math.cos(angle) * len;
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('class', 'kb-ww-shot');
+            line.setAttribute('x1', '130');
+            line.setAttribute('y1', '130');
+            line.setAttribute('x2', x2.toFixed(1));
+            line.setAttribute('y2', y2.toFixed(1));
+            line.setAttribute('stroke', br >= 6 ? '#FFC400' : br === 4 ? '#00E676' : '#94A3B8');
+            line.setAttribute('stroke-width', br >= 4 ? '2.5' : '1.5');
+            line.setAttribute('stroke-linecap', 'round');
+            wwSvg.appendChild(line);
+          }
+        }
+      }
+      liveCard.querySelectorAll('[data-kb-batter]').forEach((btn) => {
+        btn.addEventListener('click', () => updateWagonWheel(btn.getAttribute('data-kb-batter')));
       });
+      const firstBatter = Array.from(batterMap.keys())[0];
+      if (firstBatter) updateWagonWheel(firstBatter);
     }
   }
 
