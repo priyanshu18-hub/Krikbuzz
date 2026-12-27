@@ -875,6 +875,16 @@
       api(`/api/matches/${MATCH_ID}/leaderboard`).then((d) => renderLeaderboard(d.leaderboard)).catch(() => {});
     }
     if (p.includes('scorecard')) {
+      document.querySelectorAll('.innings-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const inn = tab.getAttribute('data-innings');
+          if (inn === '1') {
+            applyTeamTheme({ teamA: { code: 'AUS' }, teamB: { code: 'IND' } });
+          } else {
+            applyTeamTheme({ teamA: { code: 'IND' }, teamB: { code: 'AUS' } });
+          }
+        });
+      });
       Promise.all([
         api('/api/matches'),
         api(`/api/matches/${MATCH_ID}/balls?since=0`),
