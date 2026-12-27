@@ -838,6 +838,12 @@
   // --- Boot ---
   document.addEventListener('DOMContentLoaded', () => {
     const p = location.pathname;
+    api('/api/matches')
+      .then((matches) => {
+        const m = Array.isArray(matches) ? matches.find((x) => x.id === MATCH_ID) : null;
+        if (m) applyTeamTheme(m);
+      })
+      .catch(() => {});
     if (p.includes('predictions')) initPredictionsPage();
     if (p.includes('chat')) initChatPage();
     if (p.includes('ask')) initAskPage();
