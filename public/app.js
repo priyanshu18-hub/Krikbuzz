@@ -137,6 +137,27 @@
   }
 
   // --- Shared Scoreboard Updater (for index.html) ---
+  const TEAM_COLORS = {
+    IND: '#38BDF8',
+    AUS: '#FFC400',
+    ENG: '#3B82F6',
+    PAK: '#10B981',
+    SA: '#22C55E',
+    NZ: '#CBD5E1',
+    SL: '#2563EB',
+    WI: '#E11D48',
+    BAN: '#059669',
+    AFG: '#0EA5E9',
+  };
+
+  function applyTeamTheme(match) {
+    if (!match) return;
+    const c1 = TEAM_COLORS[(match.teamA?.code || '').toUpperCase()] || '#00E676';
+    const c2 = TEAM_COLORS[(match.teamB?.code || '').toUpperCase()] || '#FFC400';
+    document.documentElement.style.setProperty('--team-primary', c1);
+    document.documentElement.style.setProperty('--team-secondary', c2);
+  }
+
   let currentCycle = null;
 
   function updateScoreboardUI(sb) {
@@ -800,6 +821,7 @@
       ])
         .then(([matches, ballsRes]) => {
           const m = matches.find((x) => x.id === MATCH_ID);
+          if (m) applyTeamTheme(m);
           renderScorecard(m ? m.scoreboard : null, ballsRes.balls || []);
         })
         .catch(() => {
@@ -821,6 +843,7 @@
       ])
         .then(([matches, ballsRes]) => {
           const m = matches.find((x) => x.id === MATCH_ID);
+          if (m) applyTeamTheme(m);
           const sb = m ? m.scoreboard : null;
           if (sb) updateScoreboardUI(sb);
           const allBalls = ballsRes.balls || [];
