@@ -172,6 +172,8 @@
       .text-secondary-container { color: ${c2} !important; }
       .bg-secondary-container { background-color: ${c2} !important; color: #080D18 !important; }
       .border-secondary-container { border-color: ${c2} !important; }
+      #panel-innings-1 tbody tr:not(:last-child) td:first-child { color: #FFC400 !important; }
+      #panel-innings-1 tbody tr td:not(:first-child) { color: #F0F6FC !important; }
     `;
     try { localStorage.setItem('kb_team_theme', JSON.stringify({ c1, c2 })); } catch {}
   }
